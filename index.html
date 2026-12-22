@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f6f5e">
+<title>يومي - نظّم يومك</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="daynav">
+    <button id="prev" aria-label="اليوم السابق">›</button>
+    <div class="daytitle"><h1 id="dayLabel"></h1><small id="dateLabel"></small></div>
+    <button id="next" aria-label="اليوم التالي">‹</button>
+  </div>
+  <div class="topbtns"><button id="todayBtn" class="chip">النهارده</button><button id="langBtn" class="chip" type="button" aria-label="Language / اللغة" lang="en">English</button></div>
+</header>
+
+<main>
+  <section class="summary" aria-live="polite">
+    <div class="ring" id="ring"><span id="pct">0%</span></div>
+    <div class="sumtext">
+      <b id="sumLine">مفيش مهام</b>
+      <span id="nextLine"></span>
+      <span id="streakLine"></span>
+      <span id="remLine"></span>
+    </div>
+  </section>
+  <div id="notice" class="notice" hidden></div>
+  <ul id="list" class="list"></ul>
+  <p id="empty" class="empty" hidden>يومك فاضي. ضيف أول مهمة بالزر +</p>
+
+  <section class="focus">
+    <h2>تركيز</h2>
+    <div class="timer"><span id="timerText">25:00</span>
+      <button id="timerStart">ابدأ</button><button id="timerReset" class="ghost">إعادة</button></div>
+  </section>
+  <section class="opt" id="optSec">
+    <h2>إضافات اختيارية</h2>
+    <p class="meta">كلها مقفولة لحد ما تفعّلها. كل الحسابات على موبايلك من غير إنترنت.</p>
+    <label class="sw"><input type="checkbox" id="chkPrayer"> مواقيت الصلاة</label>
+    <label class="sw"><input type="checkbox" id="chkAdhkar"> تنبيهات الأذكار</label>
+    <label class="sw"><input type="checkbox" id="chkQibla"> القبلة والبوصلة</label>
+    <div id="locBox" class="box" hidden>
+      <label>المدينة<select id="oCity"></select></label>
+      <div class="row" id="manualLoc" hidden>
+        <label>خط العرض<input id="oLat" inputmode="decimal" placeholder="30.04"></label>
+        <label>خط الطول<input id="oLon" inputmode="decimal" placeholder="31.23"></label>
+        <label>المنطقة الزمنية<select id="oTz"></select></label>
+      </div>
+      <p class="meta" id="locNote"></p>
+    </div>
+    <div id="prayerBox" class="box" hidden>
+      <div class="row">
+        <label>طريقة الحساب<select id="oMethod"></select></label>
+        <label>العصر<select id="oAsr"><option value="standard">الجمهور (ظل المثل)</option><option value="hanafi">الحنفي (ظل المثلين)</option></select></label>
+      </div>
+      <table class="times" id="timesTbl"></table>
+      <p class="meta" id="prayerNote"></p>
+    </div>
+    <div id="adhkarBox" class="box" hidden>
+      <p class="meta">تنبيه باسم الذكر في الوقت اللي تحدده. من غير نصوص، والمواعيد اختيارك.</p>
+      <div id="adhkarRows"></div>
+    </div>
+    <div id="qiblaBox" class="box" hidden>
+      <b id="qiblaLine"></b>
+      <p class="meta" id="qiblaSub"></p>
+      <div class="compass" id="compass" hidden><div class="needle" id="needle"></div><div class="qmark" id="qmark"></div></div>
+      <p id="compassLine" class="meta"></p>
+      <button type="button" id="compassBtn" class="ghost">شغّل البوصلة</button>
+    </div>
+  </section>
+  <section class="data fmt"><label>شكل الوقت<select id="timeFmt"><option value="12">12 ساعة (ص/م)</option><option value="24">24 ساعة</option></select></label></section>
+  <section class="data">
+    <button id="exportBtn" class="ghost">تصدير نسخة احتياطية</button>
+    <label class="ghost filebtn">استيراد<input id="importFile" type="file" accept="application/json" hidden></label>
+  </section>
+</main>
+
+<button id="fab" aria-label="مهمة جديدة">+</button>
+
+<dialog id="dlg">
+  <form id="form" method="dialog" novalidate>
+    <h2 id="dlgTitle">مهمة جديدة</h2>
+    <label>العنوان<input id="fTitle" maxlength="120" autocomplete="off"></label>
+    <label>التاريخ<input id="fDate" type="date"></label>
+    <div class="row">
+      <label>من<input id="fStart" type="time"></label>
+      <label>إلى<input id="fEnd" type="time"></label>
+    </div>
+    <div class="row">
+      <label>فكّرني<select id="fRemind"><option value="">بدون تذكير</option><option value="0">في وقت المهمة</option><option value="5">قبلها 5 دقايق</option><option value="10">قبلها 10 دقايق</option><option value="30">قبلها 30 دقيقة</option><option value="60">قبلها ساعة</option></select></label>
+      <label>التكرار<select id="fRepeat"><option value="">مرة واحدة</option><option value="daily">كل يوم</option></select></label>
+    </div>
+    <button type="button" id="stopRepeatBtn" class="ghost" hidden>إيقاف التكرار بعد اليوم ده</button>
+    <div class="row">
+      <label>الأولوية<select id="fPriority"><option value="high">عالية</option><option value="medium" selected>متوسطة</option><option value="low">منخفضة</option></select></label>
+      <label>التصنيف<select id="fCategory"></select></label>
+    </div>
+    <label>ملاحظة<textarea id="fNote" rows="2" maxlength="500"></textarea></label>
+    <p id="formError" class="error" role="alert" hidden></p>
+    <div class="row actions">
+      <button type="submit" id="saveBtn">حفظ</button>
+      <button type="button" id="cancelBtn" class="ghost">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+<script src="core.js"></script>
+<script src="prayer.js"></script>
+<script src="cities.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
